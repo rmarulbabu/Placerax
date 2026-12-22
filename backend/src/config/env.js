@@ -60,11 +60,15 @@ const settings = {
 
   // ---- Seed ----
   SEED_ADMIN_EMAIL: process.env.SEED_ADMIN_EMAIL || "admin@placera.io",
-  SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || "Admin@12345",
+  SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || "",
 
   get isProduction() {
     return ENV.toLowerCase() === "production";
   },
 };
+
+if (settings.isProduction && (!process.env.SECRET_KEY || settings.SECRET_KEY === "change-me")) {
+  throw new Error("SECRET_KEY environment variable must be set to a strong secret in production");
+}
 
 module.exports = { settings };

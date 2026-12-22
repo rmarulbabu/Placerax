@@ -31,6 +31,9 @@ const {
 } = require("../models/enums");
 
 async function seed() {
+  if (!settings.SEED_ADMIN_PASSWORD) {
+    throw new Error("SEED_ADMIN_PASSWORD environment variable is required to seed the admin user");
+  }
   await connectToMongo();
   // eslint-disable-next-line no-console
   console.log("Seeding Placera demo data...");
@@ -46,7 +49,7 @@ async function seed() {
       email_verified: true,
     });
     // eslint-disable-next-line no-console
-    console.log(`  ✓ admin: ${settings.SEED_ADMIN_EMAIL} / ${settings.SEED_ADMIN_PASSWORD}`);
+    console.log(`  ✓ admin: ${settings.SEED_ADMIN_EMAIL}`);
   }
 
   // ---- Recruiter + approved company ----
