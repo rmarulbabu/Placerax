@@ -25,7 +25,15 @@ const { hashPassword } = require("./src/utils/security");
 async function ensureSeedAdmin() {
   if (!settings.SEED_ADMIN_PASSWORD) return;
   const email = settings.SEED_ADMIN_EMAIL.toLowerCase();
-  if (await User.findOne({ email })) return;
+  const existing = await User.findOne({ email });
+  if (existing) {
+    // Env is the source of truth for the seed admin password.
+    await User.updateOne(
+      { _id: existing.id },
+      { $set: { password_hash: await hashPassword(settings.SEED_ADMIN_PASSWORD) } }
+    );
+    return;
+  }
   await User.create({
     email,
     password_hash: await hashPassword(settings.SEED_ADMIN_PASSWORD),
