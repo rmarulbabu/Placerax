@@ -3,7 +3,7 @@
 /** Application / ATS pipeline service — the product core.
  * Mirrors app/services/application_service.py. */
 
-const { Application, Job, Resume, StudentProfile } = require("../models");
+const { Application, Company, Job, Resume, StudentProfile } = require("../models");
 const { ApplicationStage, ApplicationStatus, JobStatus, Role } = require("../models/enums");
 const aiEngine = require("../utils/aiEngine");
 const notificationService = require("./notificationService");
@@ -71,7 +71,36 @@ async function apply(data, student) {
 }
 
 async function listForStudent(studentId) {
-  return Application.find({ student_id: studentId }).sort({ created_at: -1 }).limit(50);
+  const apps = await Application.find({ student_id: studentId })
+    .sort({ created_at: -1 })
+    .limit(50);
+  if (!apps.length) return [];
+
+  // Enrich with job/company names so the tracker can show real titles
+  // instead of raw ids. Missing jobs/companies fall back to null.
+  const jobIds = [...new Set(apps.map((a) => a.job_id).filter(Boolean))];
+  const jobs = await Job.find({ _id: { $in: jobIds } }).select("title company_id");
+  const jobById = new Map(jobs.map((j) => [String(j.id), j]));
+
+  const companyIds = [
+    ...new Set(
+      apps
+        .map((a) => a.company_id || (jobById.get(String(a.job_id)) || {}).company_id)
+        .filter(Boolean)
+    ),
+  ];
+  const companies = await Company.find({ _id: { $in: companyIds } }).select("name");
+  const companyById = new Map(companies.map((c) => [String(c.id), c]));
+
+  return apps.map((app) => {
+    const data = app.toJSON();
+    const job = jobById.get(String(app.job_id));
+    const companyId = app.company_id || (job && job.company_id);
+    const company = companyId ? companyById.get(String(companyId)) : null;
+    data.job_title = job ? job.title : null;
+    data.company_name = company ? company.name : null;
+    return data;
+  });
 }
 
 async function get(applicationId, actor) {

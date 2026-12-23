@@ -50,6 +50,7 @@ export interface Job {
   stats: { views: number; applicants: number };
   created_at: string;
   match_score?: number;
+  company_name?: string | null;
 }
 
 export interface Application {
@@ -63,6 +64,8 @@ export interface Application {
   ats_score: number;
   ranking?: number | null;
   created_at: string;
+  job_title?: string | null;
+  company_name?: string | null;
 }
 
 export interface NotificationItem {

@@ -152,10 +152,21 @@ export function useMarkRead() {
 }
 
 /* ----------------------------- Profile ----------------------------- */
-export function useStudentProfile() {
+export function useStudentProfile(enabled = true) {
   return useQuery({
     queryKey: ["profile", "student"],
     queryFn: async () => (await api.get("/profiles/student/me")).data,
+    enabled,
+    retry: false,
+  });
+}
+
+export function useRecruiterProfile(enabled = true) {
+  return useQuery({
+    queryKey: ["profile", "recruiter"],
+    queryFn: async () => (await api.get("/profiles/recruiter/me")).data,
+    enabled,
+    retry: false,
   });
 }
 

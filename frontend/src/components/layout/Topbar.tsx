@@ -65,10 +65,10 @@ export function Topbar() {
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel>{user.email}</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate(`/${user.role}/profile`)}>
               <UserIcon /> Profile
             </DropdownMenuItem>
-            <DropdownMenuItem>
+            <DropdownMenuItem onClick={() => navigate(`/${user.role}/settings`)}>
               <Settings /> Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />

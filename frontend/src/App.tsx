@@ -24,6 +24,8 @@ import RecruiterGeneric from "@/pages/recruiter/RecruiterGeneric";
 
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import AdminQueues from "@/pages/admin/AdminQueues";
+import ProfilePage from "@/pages/common/ProfilePage";
+import SettingsPage from "@/pages/common/SettingsPage";
 
 export default function App() {
   const bootstrap = useAuthStore((s) => s.bootstrap);
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="/student/skill-gap" element={<CareerToolsPage mode="skill-gap" />} />
           <Route path="/student/roadmap" element={<CareerToolsPage mode="roadmap" />} />
           <Route path="/student/assistant" element={<CareerToolsPage mode="assistant" />} />
+          <Route path="/student/profile" element={<ProfilePage />} />
+          <Route path="/student/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 
@@ -68,6 +72,8 @@ export default function App() {
           <Route path="/recruiter/interviews" element={<RecruiterGeneric title="Interviews" />} />
           <Route path="/recruiter/analytics" element={<RecruiterGeneric title="Hiring Analytics" />} />
           <Route path="/recruiter/company" element={<RecruiterGeneric title="Company Workspace" />} />
+          <Route path="/recruiter/profile" element={<ProfilePage />} />
+          <Route path="/recruiter/settings" element={<SettingsPage />} />
         </Route>
       </Route>
 
@@ -80,6 +86,7 @@ export default function App() {
           <Route path="/admin/companies" element={<AdminQueues view="companies" />} />
           <Route path="/admin/jobs" element={<AdminQueues view="jobs" />} />
           <Route path="/admin/settings" element={<AdminQueues view="settings" />} />
+          <Route path="/admin/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 

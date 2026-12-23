@@ -31,6 +31,30 @@ function buildJobQuery({
   return query;
 }
 
+/** Drop duplicate postings (same title + company + location), keeping first. */
+function dedupeJobs(jobs) {
+  const seen = new Set();
+  return jobs.filter((job) => {
+    const key = [
+      String(job.title || "").trim().toLowerCase(),
+      String(job.company_id || ""),
+      String(job.location || "").trim().toLowerCase(),
+    ].join("|");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Attach company_name to plain job objects for display. */
+async function withCompanyNames(jobs) {
+  const ids = [...new Set(jobs.map((j) => j.company_id).filter(Boolean))];
+  if (!ids.length) return jobs;
+  const companies = await Company.find({ _id: { $in: ids } }).select("name");
+  const byId = new Map(companies.map((c) => [String(c.id), c.name]));
+  return jobs.map((j) => ({ ...j, company_name: byId.get(String(j.company_id)) ?? null }));
+}
+
 async function assertCanPost(recruiter) {
   const profile = await RecruiterProfile.findOne({ user_id: String(recruiter.id) });
   if (!profile || !profile.company_id) {
@@ -119,10 +143,14 @@ async function listForCompany(companyId) {
 
 async function search({ limit = 20, skip = 0, ...filters } = {}) {
   const query = buildJobQuery(filters);
-  const items = await Job.find(query).sort({ created_at: -1 }).skip(skip).limit(limit);
-  const total = await Job.countDocuments(query);
+  // Fetch a bounded window, dedupe identical seeded postings, then paginate
+  // so `total` reflects what the user actually sees.
+  const all = await Job.find(query).sort({ created_at: -1 }).limit(1000);
+  const deduped = dedupeJobs(all.map((j) => j.toJSON()));
+  const total = deduped.length;
+  const items = await withCompanyNames(deduped.slice(skip, skip + limit));
   return {
-    items: items.map((j) => j.toJSON()),
+    items,
     total,
     limit,
     skip,
@@ -131,7 +159,7 @@ async function search({ limit = 20, skip = 0, ...filters } = {}) {
 }
 
 async function recommendForStudent(userId, { limit = 12 } = {}) {
-  const cacheKey = `reco:jobs:${userId}`;
+  const cacheKey = `reco:jobs:v2:${userId}`;
   const cached = await Cache.get(cacheKey);
   if (cached) return cached;
 
@@ -157,7 +185,7 @@ async function recommendForStudent(userId, { limit = 12 } = {}) {
     return data;
   });
   ranked.sort((a, b) => b.match_score - a.match_score);
-  const result = ranked.slice(0, limit);
+  const result = await withCompanyNames(dedupeJobs(ranked).slice(0, limit));
   await Cache.set(cacheKey, result, 600);
   return result;
 }

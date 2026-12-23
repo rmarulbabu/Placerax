@@ -51,8 +51,12 @@ export default function ApplicationsPage() {
           {data.map((a) => (
             <div key={a.id} className="flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">Application · {a.job_id.slice(-6)}</p>
-                <p className="text-xs text-muted-foreground">Applied {timeAgo(a.created_at)}</p>
+                <p className="truncate text-sm font-medium">
+                  {a.job_title ?? `Application · ${a.job_id.slice(-6)}`}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {a.company_name ? `${a.company_name} · ` : ""}Applied {timeAgo(a.created_at)}
+                </p>
               </div>
               <div className="flex items-center gap-3">
                 <div className="hidden text-right sm:block">

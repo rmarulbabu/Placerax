@@ -10,7 +10,7 @@ const apply = asyncHandler(async (req, res) => {
 
 const myApplications = asyncHandler(async (req, res) => {
   const apps = await applicationService.listForStudent(String(req.user.id));
-  res.json(apps.map((a) => a.toJSON()));
+  res.json(apps.map((a) => (typeof a.toJSON === "function" ? a.toJSON() : a)));
 });
 
 const getApplication = asyncHandler(async (req, res) => {
