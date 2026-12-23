@@ -31,13 +31,14 @@ function buildJobQuery({
   return query;
 }
 
-/** Drop duplicate postings (same title + company + location), keeping first. */
+/** Drop duplicate postings (same title + location + type; re-seeding created
+ * new company ids, so company_id cannot be part of the key), keeping first. */
 function dedupeJobs(jobs) {
   const seen = new Set();
   return jobs.filter((job) => {
     const key = [
       String(job.title || "").trim().toLowerCase(),
-      String(job.company_id || ""),
+      String(job.type || "").trim().toLowerCase(),
       String(job.location || "").trim().toLowerCase(),
     ].join("|");
     if (seen.has(key)) return false;
@@ -159,7 +160,7 @@ async function search({ limit = 20, skip = 0, ...filters } = {}) {
 }
 
 async function recommendForStudent(userId, { limit = 12 } = {}) {
-  const cacheKey = `reco:jobs:v2:${userId}`;
+  const cacheKey = `reco:jobs:v3:${userId}`;
   const cached = await Cache.get(cacheKey);
   if (cached) return cached;
 
