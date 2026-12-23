@@ -14,6 +14,8 @@
 
 </div>
 
+**Live demo:** https://placerax.vercel.app (API: https://placerax-api.onrender.com/health)
+
 ---
 
 ## What is Placera?
