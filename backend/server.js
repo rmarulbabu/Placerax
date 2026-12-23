@@ -18,6 +18,25 @@ const { connectToRedis, closeRedisConnection } = require("./src/config/redis");
 const { createApp } = require("./src/app");
 const { initSockets } = require("./src/sockets");
 const connectionManager = require("./src/sockets/manager");
+const { User } = require("./src/models");
+const { Role, UserStatus } = require("./src/models/enums");
+const { hashPassword } = require("./src/utils/security");
+
+async function ensureSeedAdmin() {
+  if (!settings.SEED_ADMIN_PASSWORD) return;
+  const email = settings.SEED_ADMIN_EMAIL.toLowerCase();
+  if (await User.findOne({ email })) return;
+  await User.create({
+    email,
+    password_hash: await hashPassword(settings.SEED_ADMIN_PASSWORD),
+    full_name: "Platform Admin",
+    role: Role.ADMIN,
+    status: UserStatus.ACTIVE,
+    email_verified: true,
+    onboarding_completed: true,
+  });
+  logger.info(`Seed admin created: ${email}`);
+}
 
 const logger = createLogger("placera.server");
 
@@ -26,6 +45,7 @@ async function start() {
 
   // Connect dependencies (Mongo is required; Redis degrades gracefully).
   await connectToMongo();
+  await ensureSeedAdmin();
   await connectToRedis();
 
   const app = createApp();
